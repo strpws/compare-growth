@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mayoritas PTS Alami Penurunan Mahasiswa Baru (2014–2025)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,700;1,400&family=PT+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* Positive (Teal) — "Meningkat" */
+    --blue:#2A9D8F; --blue-hover:#33B3A3; --blue-deep:#1F7268; --blue-pale:#E3F4F1;
+    /* Negative (Terracotta) — "Menurun" */
+    --gold:#C8553D; --gold-hover:#DA6249; --gold-deep:#9E4030; --gold-pale:#FBEAE5;
+    /* Neutral */
+    --headline:#222; --dark:#333; --mid:#666; --light:#999;
+    --border:#DDD; --divider:#EFEFEF; --track:#F4F4F4; --row-hover:#F5F8FC;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{background:#FFF;}
+  body{
+    font-family:'PT Sans',sans-serif;
+    display:flex;justify-content:center;
+    padding:20px;
+  }
+  .card{
+    background:#FFF;
+    width:100%;min-width:640px;max-width:1080px;
+    display:flex;flex-direction:column;
+    padding:22px 20px;
+    opacity:0;transform:translateY(6px);
+  }
+  .card.in{opacity:1;transform:translateY(0);transition:opacity .35s ease, transform .35s ease;}
+
+  .title{font-family:'Lora',serif;font-size:20px;font-weight:700;color:var(--headline);line-height:1.25;}
+  .deck{font-family:'Lora',serif;font-size:15px;font-style:italic;font-weight:400;color:var(--mid);margin-top:6px;line-height:1.4;}
+
+  .legend{display:flex;gap:14px;padding:7px 0;margin-top:13px;flex-wrap:wrap;}
+  .legend .item{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--dark);cursor:default;}
+  .legend .dot{width:12px;height:12px;border-radius:3px;}
+  .dot.up{background:var(--blue);} .dot.down{background:var(--gold);}
+
+  .chart-wrap{margin-top:13px;}
+
+  /* big stat readout above the pictogram */
+  .stat{display:flex;align-items:baseline;gap:6px;margin-bottom:13px;}
+  .stat-total{font-family:'Lora',serif;font-size:34px;font-weight:700;color:var(--headline);line-height:1;}
+  .stat-cap{font-size:13px;font-weight:700;color:var(--light);}
+
+  /* summary stacked progress bar */
+  .summary{display:flex;width:100%;height:28px;border-radius:6px;overflow:hidden;margin-bottom:13px;background:var(--track);}
+  .summary .seg{
+    display:flex;align-items:center;height:100%;width:0;overflow:hidden;white-space:nowrap;
+    transition:width .82s cubic-bezier(0.16,1,0.3,1);
+  }
+  .summary .seg.up{background:var(--blue);justify-content:flex-start;padding-left:9px;}
+  .summary .seg.down{background:var(--gold);justify-content:flex-end;padding-right:9px;}
+  .summary .seg .lab{font-size:12px;font-weight:700;color:#FFF;}
+  .summary .seg .lab .pct{font-size:13px;}
+
+  .waffle{
+    display:grid;grid-template-columns:repeat(47,1fr);gap:3px;width:100%;
+  }
+  .cell{
+    aspect-ratio:1/1;border-radius:2px;cursor:pointer;
+    opacity:0;transform:scale(.88);
+  }
+  .cell.in{opacity:1;transform:scale(1);transition:opacity .14s ease, transform .14s ease;}
+  .cell.up{background:var(--blue);}
+  .cell.down{background:var(--gold);}
+  .cell.up:hover{background:var(--blue-hover);}
+  .cell.down:hover{background:var(--gold-hover);}
+
+  /* tooltip */
+  .tooltip{
+    position:fixed;pointer-events:none;z-index:10;
+    background:#FFF;border:1px solid var(--border);border-radius:8px;
+    padding:9px 12px;box-shadow:0 4px 14px rgba(0,0,0,.10);
+    opacity:0;transform:scale(.88);transition:opacity .14s ease, transform .14s ease;
+    min-width:140px;
+  }
+  .tooltip.show{opacity:1;transform:scale(1);}
+  .tt-tag{font-size:13px;font-weight:700;color:var(--light);}
+  .tt-value{font-size:14px;font-weight:700;margin-top:4px;}
+  .tt-pill{
+    display:inline-block;margin-top:6px;font-size:12px;font-weight:700;
+    padding:2px 9px;border-radius:9999px;
+  }
+  .pill-up{background:var(--blue-pale);color:var(--blue-deep);}
+  .pill-down{background:var(--gold-pale);color:var(--gold-deep);}
+
+  .source{margin-top:13px;font-size:12px;font-weight:400;color:var(--light);line-height:1.5;}
+  .source b{color:var(--mid);font-weight:700;}
+
+  @media (max-width:680px){
+    .card{min-width:0;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;}
+    .card{opacity:1;transform:none;}
+  }
+</style>
+</head>
+<body>
+  <div class="card" id="card">
+    <h1 class="title">Mayoritas PTS Alami Penurunan Mahasiswa Baru (2014–2025)</h1>
+    <p class="deck">Dari 1.081 perguruan tinggi swasta yang sudah menerima mahasiswa sejak 2014, ada 661 PTS atau sekitar 61 persen yang penerimaan mahasiswa barunya mengalami tren negatif.</p>
+
+    <div class="legend" aria-hidden="true">
+      <div class="item"><span class="dot up"></span>Meningkat</div>
+      <div class="item"><span class="dot down"></span>Menurun</div>
+    </div>
+
+    <div class="chart-wrap">
+      <div class="stat">
+        <span class="stat-total">1.081</span>
+        <span class="stat-cap">PTS • 1 kotak = 1 PTS</span>
+      </div>
+      <div class="summary" aria-hidden="true">
+        <div class="seg up" id="sumUp"><span class="lab"><span class="pct">38,9%</span> Meningkat</span></div>
+        <div class="seg down" id="sumDown"><span class="lab">Menurun <span class="pct">61,1%</span></span></div>
+      </div>
+      <div class="waffle" id="waffle" role="img"
+        aria-label="Piktogram 1.081 PTS: 420 meningkat (38,9 persen), 661 menurun (61,1 persen)"></div>
+    </div>
+
+    <p class="source"><b>Sumber:</b> PDDikti Kemdiktisaintek • Hanya PTS yang sudah menerima mahasiswa baru sejak 2014.<br><b>Diolah:</b> Kompas/EKI/FAI/SPW</p>
+  </div>
+
+  <div class="tooltip" id="tooltip" aria-hidden="true">
+    <div class="tt-tag" id="ttTag"></div>
+    <div class="tt-value" id="ttValue"></div>
+    <span class="tt-pill" id="ttPill"></span>
+  </div>
+
+<script>
+(function(){
+  var COLS=47, TOTAL=1081, UP=420; // 420 meningkat + 661 menurun = 1081 = 47 x 23
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var waffle=document.getElementById('waffle');
+  var sumUp=document.getElementById('sumUp'), sumDown=document.getElementById('sumDown');
+  if(reduce){sumUp.style.width='38.9%';sumDown.style.width='61.1%';}
+
+  // build cells (meningkat block first, then menurun)
+  var frag=document.createDocumentFragment();
+  for(var i=0;i<TOTAL;i++){
+    var c=document.createElement('div');
+    var up=i<UP;
+    c.className='cell '+(up?'up':'down');
+    c.dataset.key=up?'up':'down';
+    if(reduce) c.classList.add('in');
+    else c.style.transitionDelay=(100+Math.floor(i/COLS)*40)+'ms'; // stagger by row
+    frag.appendChild(c);
+  }
+  waffle.appendChild(frag);
+  var cells=waffle.children;
+
+  function animate(){
+    document.getElementById('card').classList.add('in');
+    requestAnimationFrame(function(){
+      sumUp.style.width='38.9%'; sumDown.style.width='61.1%';
+      for(var i=0;i<cells.length;i++) cells[i].classList.add('in');
+    });
+  }
+
+  if(reduce){
+    document.getElementById('card').classList.add('in');
+  } else {
+    var fired=false, fb;
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if(e.isIntersecting && !fired){fired=true;clearTimeout(fb);animate();io.disconnect();}
+      });
+    },{threshold:0.2});
+    io.observe(document.getElementById('card'));
+    fb=setTimeout(function(){if(!fired){fired=true;animate();io.disconnect();}},250);
+  }
+
+  // tooltip
+  var tt=document.getElementById('tooltip');
+  var ttTag=document.getElementById('ttTag'), ttValue=document.getElementById('ttValue'), ttPill=document.getElementById('ttPill');
+  var data={
+    down:{tag:'PTS • Menurun', count:'661 PTS', pct:'61,1%', cls:'pill-down', color:'var(--gold-deep)'},
+    up:{tag:'PTS • Meningkat', count:'420 PTS', pct:'38,9%', cls:'pill-up', color:'var(--blue-deep)'}
+  };
+  function show(key,e){
+    var d=data[key];
+    ttTag.textContent=d.tag;
+    ttValue.textContent=d.count;
+    ttValue.style.color=d.color;
+    ttPill.textContent=d.pct+' dari total';
+    ttPill.className='tt-pill '+d.cls;
+    tt.classList.add('show');
+    move(e);
+  }
+  function move(e){
+    var x=e.clientX+14, y=e.clientY+14;
+    var w=tt.offsetWidth, h=tt.offsetHeight;
+    if(x+w>innerWidth) x=e.clientX-w-14;
+    if(y+h>innerHeight) y=e.clientY-h-14;
+    tt.style.left=x+'px'; tt.style.top=y+'px';
+  }
+  function hide(){tt.classList.remove('show');}
+
+  // event delegation across all cells
+  var current=null;
+  waffle.addEventListener('mouseover',function(e){
+    var cell=e.target.closest('.cell'); if(!cell) return;
+    if(cell.dataset.key!==current){current=cell.dataset.key;show(current,e);}
+  });
+  waffle.addEventListener('mousemove',move);
+  waffle.addEventListener('mouseleave',function(){current=null;hide();});
+})();
+</script>
+</body>
+</html>
